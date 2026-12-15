@@ -80,7 +80,7 @@ def _broadcast(values, count, default, name):
             "{0} must contain one value or exactly N values.".format(name)
         )
     prepared = [float(value) for value in prepared]
-    if any(value <= 0.0 for value in prepared):
+    if any(not math.isfinite(value) or value <= 0.0 for value in prepared):
         raise ValueError("Every {0} value must be greater than zero.".format(
             name
         ))
@@ -116,7 +116,10 @@ def _crown_block_radius(crown_block_radius):
 
 def _prepare_inputs(arch_count, height, rotation_angles, spans, foot_widths,
                     crown_depth, crown_fillet_radius):
-    arch_count = int(arch_count)
+    count = float(arch_count)
+    if not count.is_integer():
+        raise ValueError("N must be a finite integer.")
+    arch_count = int(count)
     if arch_count < 3:
         raise ValueError("N must be at least 3.")
 
@@ -126,6 +129,8 @@ def _prepare_inputs(arch_count, height, rotation_angles, spans, foot_widths,
         if crown_depth is None
         else float(crown_depth)
     )
+    if not math.isfinite(height) or not math.isfinite(crown_depth):
+        raise ValueError("H and CrownDepth must be finite.")
     if crown_depth <= 0.0:
         raise ValueError("CrownDepth must be greater than zero.")
     if height <= crown_depth:
@@ -138,7 +143,7 @@ def _prepare_inputs(arch_count, height, rotation_angles, spans, foot_widths,
         if crown_fillet_radius is None
         else float(crown_fillet_radius)
     )
-    if crown_fillet_radius < 0.0:
+    if not math.isfinite(crown_fillet_radius) or crown_fillet_radius < 0.0:
         raise ValueError("CrownFilletRadius cannot be negative.")
 
     angles = _as_list(rotation_angles)
@@ -150,6 +155,8 @@ def _prepare_inputs(arch_count, height, rotation_angles, spans, foot_widths,
     if len(angles) != arch_count:
         raise ValueError("RotationAngles must contain exactly N values.")
     angles = [float(angle) % 360.0 for angle in angles]
+    if not all(math.isfinite(angle) for angle in angles):
+        raise ValueError("RotationAngles must contain finite angles.")
 
     rounded = [round(angle, 9) for angle in angles]
     if len(set(rounded)) != arch_count:

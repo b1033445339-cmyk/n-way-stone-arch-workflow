@@ -91,9 +91,9 @@ def _optional_positive(value, default, name):
     try:
         number = float(value)
     except (TypeError, ValueError):
-        return default
-    if number <= 0.0:
-        raise ValueError("{0} must be positive.".format(name))
+        raise ValueError("{0} must be a finite positive number.".format(name))
+    if not math.isfinite(number) or number <= 0.0:
+        raise ValueError("{0} must be a finite positive number.".format(name))
     return number
 
 

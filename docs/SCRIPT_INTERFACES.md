@@ -1,6 +1,6 @@
 # Script interfaces
 
-The following interface notes are extracted verbatim from the distributed source files. Geometry is in metres, forces in kN and pressures in MPa. Item/List access is significant when constructing Python 3 components manually.
+These notes come from the 12 distributed component docstrings. Lengths are in metres, forces in kN and pressures in MPa. Follow the Item and List access settings when rebuilding a component. Stage 07A uses the file named `07_BlockWeightAndJointAdjacency.py`.
 
 ## 01_ParametricGeometry.py
 
@@ -182,6 +182,26 @@ joint opening, partial-contact pressure and sliding deficit are evaluated after
 segmentation. No connector sizing or engineering strength verdict is reported.
 ```
 
+## 07_BlockWeightAndJointAdjacency.py
+
+```text
+Stage 07A - exact block self-weight and actual joint adjacency.
+
+Grasshopper Python inputs:
+    Blocks          list[Brep]   Blocks from Stage 06 (List)
+    JointPlanes     list[Plane]  JointPlanes from Stage 06 (List)
+    JointProfiles   list[Curve]  JointProfiles from Stage 06 (List)
+    BlockIDs        list[str]    BlockIDs from Stage 06 (List)
+    UnitWeight      float        Stone unit weight in kN/m3 (Item, optional)
+
+Outputs:
+    BlockCentroids, BlockLoads, JointIDs, JointBlockPairs, Valid, Report
+
+This first part of Stage 07 establishes exact block weights and the topology of
+the already segmented assembly. It does not check contact pressure, opening,
+friction, crushing or dowel capacity.
+```
+
 ## 07B_JointResultants.py
 
 ```text
@@ -325,24 +345,4 @@ an interface for review, not connector demand/capacity or structural risk.
 The vector opposes the tangential resultant on the first adjacent block.
 The numerical kernel and tie-breaking rules are retained from the verified
 07F implementation. No connector sizing or contact-strength verdict is made.
-```
-
-## 07_BlockWeightAndJointAdjacency.py
-
-```text
-Stage 07A - exact block self-weight and actual joint adjacency.
-
-Grasshopper Python inputs:
-    Blocks          list[Brep]   Blocks from Stage 06 (List)
-    JointPlanes     list[Plane]  JointPlanes from Stage 06 (List)
-    JointProfiles   list[Curve]  JointProfiles from Stage 06 (List)
-    BlockIDs        list[str]    BlockIDs from Stage 06 (List)
-    UnitWeight      float        Stone unit weight in kN/m3 (Item, optional)
-
-Outputs:
-    BlockCentroids, BlockLoads, JointIDs, JointBlockPairs, Valid, Report
-
-This first part of Stage 07 establishes exact block weights and the topology of
-the already segmented assembly. It does not check contact pressure, opening,
-friction, crushing or dowel capacity.
 ```

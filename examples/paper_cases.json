@@ -3,10 +3,21 @@
     "UnitWeight": 25.5,
     "FrictionCoefficient": 0.55,
     "SlidingSafetyFactor": 1.5,
-    "HorizontalLoadRatio": 0.4,
+    "HorizontalLoadRatio": 0.43,
     "HorizontalAngleStepDegrees": 5,
     "RefinementAngleStepDegrees": 1,
     "RefinementHalfWidthDegrees": 5
+  },
+  "horizontal_load_study": {
+    "coefficients": [0.35, 0.43, 0.51],
+    "default_case": "H3",
+    "reference_results": "CAADRIA_262_load_cases.csv",
+    "reference_resolution": {
+      "segments_per_branch": 12,
+      "volume_samples": 70000,
+      "grid_cap": 72
+    },
+    "stops_at_containment": ["H0"]
   },
   "cases": {
     "H0": {
@@ -211,8 +222,7 @@
       "CrownFilletRadius": 0.2,
       "TopSlopePercent": 1.0,
       "CrownBlockRadius": 1.8,
-      "TargetBlockLength": 1.4,
-      "reference_results": "N6_reference_results.json"
+      "TargetBlockLength": 1.4
     }
   },
   "manuscript_case_roles": {

@@ -318,14 +318,11 @@ def _prepare_joint_section(profile, plane):
     }
 
 
-def _joint_check(
-    profile,
-    plane,
-    contact_point,
-    resultant,
-    tolerance,
-    prepared_section=None,
-):
+def _contact_terms(profile, plane, contact_point, tolerance, section):
+    # Only the current solve owns section. Reuse geometry, never force values.
+    point_key = (contact_point.X, contact_point.Y, contact_point.Z, tolerance)
+    if section.get("last_point") == point_key:
+        return section["last_terms"]
     containment = profile.Contains(contact_point, plane, tolerance)
     if containment not in (
         rg.PointContainment.Inside,
@@ -333,11 +330,6 @@ def _joint_check(
     ):
         raise ValueError("A ContactPoint lies outside its JointProfile.")
 
-    section = (
-        prepared_section
-        if prepared_section is not None
-        else _prepare_joint_section(profile, plane)
-    )
     area = section["area"]
     centroid = section["centroid"]
     centered_boundary = section["centered_boundary"]
@@ -369,12 +361,26 @@ def _joint_check(
             for point in centered_boundary
         ),
     )
+    terms = (eccentricity, minimum_term, maximum_term, utilisation)
+    section["last_point"] = point_key
+    section["last_terms"] = terms
+    return terms
+
+
+def _joint_check(profile, plane, contact_point, resultant, tolerance,
+                 prepared_section=None):
+    section = (prepared_section if prepared_section is not None
+               else _prepare_joint_section(profile, plane))
+    area = section["area"]
+    eccentricity, minimum_term, maximum_term, utilisation = _contact_terms(
+        profile, plane, contact_point, tolerance, section
+    )
     no_opening = utilisation <= 1.0 + KERN_TOLERANCE
 
     normal = section["normal"]
     normal_force = rg.Vector3d.Multiply(resultant, normal)
     tangential = resultant - normal * normal_force
-    if normal_force <= 0.0:
+    if not math.isfinite(normal_force) or normal_force <= 0.0:
         raise ValueError("A ContactResultant has no positive compression.")
     minimum_pressure = normal_force * minimum_term / 1000.0
     maximum_pressure = normal_force * maximum_term / 1000.0
@@ -555,6 +561,8 @@ def create_directional_joint_opening_and_pressure(
         angles = [float(value) for value in _as_list(case_angles)]
     except (TypeError, ValueError):
         raise ValueError("CaseAngles must contain numeric degree values.")
+    if not all(math.isfinite(angle) for angle in angles) or len(set(angles)) != len(angles):
+        raise ValueError("CaseAngles must be finite and unique.")
     row_ids = [str(value) for value in _as_list(case_joint_ids)]
     points = _as_list(contact_points)
     resultants = _as_list(contact_resultants)
@@ -649,6 +657,8 @@ def create_directional_joint_opening_and_pressure(
         f"valid={valid}; flattening=case_major; "
         "negative_min_pressure_means_opening"
     )
+    if not valid:
+        return [], [], [], [], [], False, False, report
     return (
         joint_kerns,
         utilisations,

@@ -394,6 +394,10 @@ def _branch_polylines(points, branches):
 def create_tna_envelope_check(whole_solid, initial_edges, nodal_loads):
     lines = _as_list(initial_edges)
     loads = [rg.Vector3d(load) for load in _as_list(nodal_loads)]
+    # This solver only assembles vertical self-weight. Never silently drop X/Y.
+    if any(not load.IsValid or abs(load.X) > 1.0e-9 or abs(load.Y) > 1.0e-9
+           or load.Z > 1.0e-9 for load in loads) or not any(load.Z < 0 for load in loads):
+        raise ValueError("NodalLoads must be vertical downward self-weight with positive total weight.")
     if whole_solid is None:
         raise ValueError("WholeSolid is required.")
     if not whole_solid.IsValid or not whole_solid.IsSolid:

@@ -22,6 +22,7 @@ import Rhino.Geometry as rg
 
 
 DEMAND_TOLERANCE_KN = 1.0e-9
+UTILISATION_TOLERANCE = 1.0e-9  # Stage 07E gate is dimensionless.
 
 
 def _as_list(value):
@@ -99,9 +100,8 @@ def create_sliding_deficit(
         raise ValueError("JointIDs must be unique.")
     if len(set(supplied_sliding_ids)) != len(supplied_sliding_ids):
         raise ValueError("SlidingJointIDs must be unique.")
-    unknown_ids = [
-        value for value in supplied_sliding_ids if value not in set(identifiers)
-    ]
+    known = set(identifiers)
+    unknown_ids = [value for value in supplied_sliding_ids if value not in known]
     if unknown_ids:
         raise ValueError(
             "SlidingJointIDs contains unknown IDs: {0}".format(unknown_ids)
@@ -155,6 +155,13 @@ def create_sliding_deficit(
             normal_forces.append(normal_force)
             tangential_forces.append(tangential_force)
             friction_resistances.append(friction_resistance)
+            # Verify the upstream keys in the exact order of operations of 07E.
+            # The force envelope independently uses its original kN tolerance.
+            eta = (sliding_factor * tangential_force / normal_force) / friction
+            if not math.isfinite(eta) or not math.isfinite(demand):
+                raise ValueError("Non-finite sliding utilisation or deficit.")
+            if eta > 1.0 + UTILISATION_TOLERANCE:
+                recomputed_sliding_ids.append(identifiers[index])
             if demand > DEMAND_TOLERANCE_KN:
                 direction = rg.Vector3d(tangential)
                 if not direction.Unitize():
@@ -162,7 +169,6 @@ def create_sliding_deficit(
                         "A nonzero sliding deficit has no valid resisting direction."
                     )
                 identifier = identifiers[index]
-                recomputed_sliding_ids.append(identifier)
                 deficit_ids.append(identifier)
                 demand_vectors.append(-direction * demand)
                 demand_forces.append(demand)
@@ -232,6 +238,8 @@ def create_directional_sliding_deficit_envelope(
         angles = [float(value) for value in _as_list(case_angles)]
     except (TypeError, ValueError):
         raise ValueError("CaseAngles must contain numeric degree values.")
+    if not all(math.isfinite(angle) for angle in angles) or len(set(angles)) != len(angles):
+        raise ValueError("CaseAngles must be finite and unique.")
     row_ids = [str(value) for value in _as_list(case_joint_ids)]
     resultants = [_coerce_vector(value) for value in _as_list(contact_resultants)]
     centroids = [_coerce_point(value) for value in _as_list(pressure_centroids)]
@@ -257,31 +265,25 @@ def create_directional_sliding_deficit_envelope(
     identifier_indices = {
         identifier: index for index, identifier in enumerate(identifiers)
     }
-    key_positions = {}
-    for case_index, angle in enumerate(angles):
-        for joint_index, identifier in enumerate(identifiers):
-            key_positions[_case_key(case_index, angle, identifier)] = (
-                case_index, joint_index
-            )
-    unknown_keys = [
-        value for value in supplied_keys if value not in key_positions
-    ]
-    if unknown_keys:
-        raise ValueError(
-            "SlidingCaseKeys contains unknown case keys: {0}".format(
-                unknown_keys
-            )
-        )
+    if any(not point.IsValid for point in centroids):
+        raise ValueError("PressureCentroids contains invalid points.")
+    # Avoid materialising every angle/joint key. IDs can themselves contain '/'.
+    case_prefixes = {_case_key(i, a, ""): i for i, a in enumerate(angles)}
+    sliding_indices_by_case = [[] for _ in angles]
+    for key in supplied_keys:
+        parts = key.split("/", 2)
+        if len(parts) != 3:
+            raise ValueError("SlidingCaseKeys contains an invalid key: " + key)
+        case_index = case_prefixes.get(parts[0] + "/" + parts[1] + "/")
+        joint_index = identifier_indices.get(parts[2])
+        if case_index is None or joint_index is None:
+            raise ValueError("SlidingCaseKeys contains an unknown key: " + key)
+        sliding_indices_by_case[case_index].append(joint_index)
 
     friction = _positive_number(friction_coefficient, "FrictionCoefficient")
     sliding_factor = _positive_number(
         sliding_safety_factor, "SlidingSafetyFactor"
     )
-    supplied_key_set = set(supplied_keys)
-    sliding_indices_by_case = [set() for angle in angles]
-    for key in supplied_key_set:
-        case_index, joint_index = key_positions[key]
-        sliding_indices_by_case[case_index].add(joint_index)
     prepared_normals = []
     for plane in planes:
         normal = rg.Vector3d(plane.Normal)
@@ -319,7 +321,6 @@ def create_directional_sliding_deficit_envelope(
             result[0], result[1], result[2]
         ):
             joint_index = identifier_indices[identifier]
-            plane = planes[joint_index]
             resultant = resultants[start + joint_index]
             normal = prepared_normals[joint_index]
             normal_force = rg.Vector3d.Multiply(resultant, normal)
@@ -394,6 +395,8 @@ def create_directional_sliding_deficit_envelope(
         "per_joint_governing_angles_do_not_form_one_simultaneous_global_case; "
         "pressure_is_assessed_separately"
     )
+    if not valid:
+        return [], [], [], [], [], [], [], [], False, report
     return (
         deficit_ids,
         demand_vectors,

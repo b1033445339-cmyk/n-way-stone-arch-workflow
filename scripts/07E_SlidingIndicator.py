@@ -44,7 +44,8 @@ def create_directional_sliding_indicator(joint_planes,joint_ids,case_angles,case
     n=len(ids); expected=n*len(angles)
     if not n or not angles or len(set(ids))!=n or len(planes)!=n or any(len(a)!=expected for a in [row_ids,forces,pressures]):
         raise ValueError('Directional inputs require a complete JointIDs-sized block per direction.')
-    if any(not math.isfinite(a) for a in angles):raise ValueError('CaseAngles must be finite.')
+    if not all(math.isfinite(angle) for angle in angles) or len(set(angles)) != len(angles):
+        raise ValueError("CaseAngles must be finite and unique.")
     normals=[]
     for p in planes:
         if not isinstance(p,rg.Plane):raise ValueError('Invalid JointPlane.')
@@ -69,6 +70,7 @@ def create_directional_sliding_indicator(joint_planes,joint_ids,case_angles,case
                 # Preserve the production operation order and screening tolerance.
                 required_friction=gamma*T/N
                 eta=required_friction/mu
+                if not math.isfinite(eta):raise ValueError('Non-finite sliding utilisation.')
                 values.append(eta)
                 if eta>1.0+UTILISATION_TOLERANCE:keys.append(_case_key(case,angle,identifier))
             except Exception as e:failures.append((case,identifier,str(e)))

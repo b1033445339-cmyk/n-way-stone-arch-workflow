@@ -8,72 +8,72 @@
     "sha256": "fbcc8cfbc2be0ca04f83f82544b1d84c554131a03801066225a11de022b37bf7"
   },
   "README.md": {
-    "bytes": 5482,
-    "sha256": "a958b2ac85df75c42114bffe8a7e6479167762de4eb1379e56dde53190a497f4"
+    "bytes": 3954,
+    "sha256": "69a383164643ede1be4f783abe0155d88d27cb3c1f4a872e75b7d43480fa6913"
   },
   "docs/PROVENANCE.md": {
-    "bytes": 3718,
-    "sha256": "9c4e7e34b9ddcaff628abf61f7b71f3afefa3fe009637d4afb44b0108e7c32c6"
+    "bytes": 5012,
+    "sha256": "60e2f56f3ca4f4b0dea32f0d8678f9bbd61c6aba8dca31956b8aa1d784fd7db9"
   },
   "docs/SCRIPT_INTERFACES.md": {
-    "bytes": 16826,
-    "sha256": "2c06b9c7c1a1c978842540f8554f05b7bb30b30d1470948d04751616b4a1dd53"
+    "bytes": 16511,
+    "sha256": "79cf7053c886908418e475224f5b2f91a46014e7c50031a1c8458a5f45426693"
   },
-  "examples/N6_reference_results.json": {
-    "bytes": 3597,
-    "sha256": "e731269f28012a74409a072307b799eadb35f64af48196c463a2c35629c3dfd5"
+  "examples/CAADRIA_262_load_cases.csv": {
+    "bytes": 1800,
+    "sha256": "e0e79db7da26563b26aa6f05d1ea3e109027dae6656a1a6a02a19f0ddc7404cf"
   },
   "examples/paper_cases.json": {
-    "bytes": 4073,
-    "sha256": "29881f603171ad00427383c900aae3f3e2d57fc016c5b7dbde7a647eed1b820b"
+    "bytes": 4340,
+    "sha256": "800366891e174bb668fac20bce22006a6d6906f5598e763a8d5e9f0edbe7adad"
   },
   "grasshopper/NWayStoneArch.gh": {
-    "bytes": 200845,
-    "sha256": "0d4003d73a7a54ce5eb11547dee716400bebcab6eee66f4d617311b01b86d09a"
+    "bytes": 226101,
+    "sha256": "fdf61f236a965fd508fa33f42dd63aad9895478aad44321fb3b38e46a3ee16c6"
   },
   "scripts/01_ParametricGeometry.py": {
-    "bytes": 23411,
-    "sha256": "eb883a9e3210fd59e6d8f7aefd1a70558a64de77fecee656a8df4cdfa5227792"
+    "bytes": 23851,
+    "sha256": "8558c6483c42513a8135669b9c2c7ae6a1c0334303a0a30ba1729d009d3e74f8"
   },
   "scripts/02_RealSelfWeight.py": {
     "bytes": 13034,
     "sha256": "ccc4f9d3c7deb5b3a1955d9d8962a7dd40e3b998792aea8f325ab2cae5683682"
   },
   "scripts/03_KangarooInitialForm.py": {
-    "bytes": 11984,
-    "sha256": "5c4f54223fb5038a6f5d0eba5bc50b542593ddbd3c4310b04ab48de0d82afb24"
+    "bytes": 12251,
+    "sha256": "ff2d2feaecc06cd6f10051d82e21609c5d34f17af94166b9e33c58fddc73a8dc"
   },
   "scripts/04_TNAEnvelopeCheck.py": {
-    "bytes": 18691,
-    "sha256": "6230b75143294ff805c74911eb55c8c8a8719f54f004599f67d519f19d75e13e"
+    "bytes": 19047,
+    "sha256": "3184ae6e92d8f68f18702460a49278af191afee2d9664140f677cf2396629070"
   },
   "scripts/05_SectionKernCheck.py": {
     "bytes": 19640,
     "sha256": "5b479168011e227fd36559042aab7df6c27e776529e90a6fef33259738d9e683"
   },
   "scripts/06_UtilisationGuidedSegmentation.py": {
-    "bytes": 53032,
-    "sha256": "fd009223d7581c6ce72cbcf6cf9837936c9a0e85348bb9a7dc70c11421e21306"
+    "bytes": 53133,
+    "sha256": "32f3660e54e8aa6623734125c48e152b27e758847b2b9fc291df2b4f1b103821"
   },
   "scripts/07B_JointResultants.py": {
-    "bytes": 42272,
-    "sha256": "9900d07815373133fb70c562da67d045222067b559139174c20ff00e60c6b106"
+    "bytes": 42440,
+    "sha256": "8f84d61d0d1ebd5a862808c4f94eb967e2c8ba64f0548ba1e739b5b721134af0"
   },
   "scripts/07C_JointOpeningAndPressure.py": {
-    "bytes": 22470,
-    "sha256": "98a75e961d50b2f443c79545f8e8b518383668fb3bd3537099960065bfe77a20"
+    "bytes": 23352,
+    "sha256": "fb71df1d52389a5fdf9a8f904470809da8043f8b5bd60032a110df06e23914bb"
   },
   "scripts/07D_PartialContactPressure.py": {
-    "bytes": 25778,
-    "sha256": "41072e2100fa15928a35658a6c7b76104fb44c480b639ddb24c704ec9daf83ed"
+    "bytes": 27541,
+    "sha256": "cb035a163e21fc21028644023afe2c5900d2da64f49a3ea1631ce33ae598ad0b"
   },
   "scripts/07E_SlidingIndicator.py": {
-    "bytes": 4889,
-    "sha256": "4a10eafd5c3c9d6ea3ecf431aec9ba7e74749323e986dc560b371d6fe3d08d56"
+    "bytes": 5046,
+    "sha256": "ecc5e1f67d3afed1b7ba2c871a1a7421a8bf3c2f47bca83ecf226fd2bcd5642a"
   },
   "scripts/07F_SlidingDeficit.py": {
-    "bytes": 16844,
-    "sha256": "022f66578cc2704f8fa609972fde5da45db24e2fd8736a0379389bcdb6f697d9"
+    "bytes": 17614,
+    "sha256": "0dfec7e618e8b60ed04ea4706950b24ceda7069036481e1949e8753b4d6f01ed"
   },
   "scripts/07_BlockWeightAndJointAdjacency.py": {
     "bytes": 10664,

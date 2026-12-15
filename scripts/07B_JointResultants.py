@@ -462,12 +462,14 @@ def _prepare_joint_resultants(
     equilibrium = None
     ideal_vectors = None
     correction_basis = None
+    load_basis = None
     vector_rank = 0
     if mapping_valid:
         equilibrium = _vector_equilibrium_matrix(points, edges, free)
         ideal_vectors = _ideal_edge_vectors(points, edges, force_densities)
         base_target = _free_load_target(loads, free)
         horizontal_x, horizontal_y = _horizontal_load_targets(loads, free)
+        load_basis = (base_target, horizontal_x, horizontal_y)
         correction_targets = np.column_stack((
             base_target - equilibrium.dot(ideal_vectors),
             horizontal_x,
@@ -505,6 +507,8 @@ def _prepare_joint_resultants(
         "equilibrium": equilibrium,
         "ideal_vectors": ideal_vectors,
         "correction_basis": correction_basis,
+        "load_basis": load_basis,
+        "signed_total_weight": -sum(load.Z for load in loads),
         "vector_rank": int(vector_rank),
         "total_nodal_weight": total_nodal_weight,
         "free_node_weight": free_node_weight,
@@ -586,16 +590,15 @@ def _evaluate_prepared_joint_resultants(
             )
         )
         solved_vectors = ideal_vectors + correction
-        target = _free_load_target(loads, free)
-        horizontal_x, horizontal_y = _horizontal_load_targets(loads, free)
-        target += ratio * (
+        base_target, horizontal_x, horizontal_y = prepared["load_basis"]
+        target = base_target + ratio * (
             math.cos(radians) * horizontal_x
             + math.sin(radians) * horizontal_y
         )
         residual = float(np.linalg.norm(
             equilibrium.dot(solved_vectors) - target
         ))
-        total_weight = -sum(load.Z for load in loads)
+        total_weight = prepared["signed_total_weight"]
         residual_tolerance = max(1.0e-7, total_weight * 1.0e-8)
         equilibrium_valid = (
             prepared["vector_rank"] == equilibrium.shape[0]
@@ -768,6 +771,9 @@ def _refinement_parameters(
     sliding_factor = _finite_number(
         sliding_safety_factor, "SlidingSafetyFactor", minimum=1.0e-12
     )
+    # A half-width of 180 already spans the circle. Never allocate repeated turns.
+    if half_width > 180.0:
+        raise ValueError("RefinementHalfWidthDegrees must not exceed 180 degrees.")
     coarse_ratio = coarse_step / refinement_step
     half_width_ratio = half_width / refinement_step
     full_circle_ratio = 360.0 / refinement_step
@@ -841,13 +847,9 @@ def _adaptive_refinement_window(
             upper += half_width
         expansions += 1
 
-    final_count = int(round((upper - lower) / step))
-    final_unwrapped = [lower + index * step for index in range(final_count + 1)]
-    final_scores = [float(score_at_angle(angle)) for angle in final_unwrapped]
-    maximum = max(final_scores)
     peak_candidates = [
         angle
-        for angle, score in zip(final_unwrapped, final_scores)
+        for angle, score in zip(unwrapped, scores)
         if score >= maximum - REFINEMENT_SCORE_TOLERANCE_KN
     ]
     interior_candidates = [
@@ -1099,11 +1101,11 @@ def create_directional_joint_resultants(
         "scope=mass_proportional_uniform_base_acceleration_full_direction_equivalent_static_inertia_sensitivity_not_earthquake_safety_check"
     )
     return (
-        angles,
-        case_joint_ids,
-        contact_points,
-        contact_resultants,
-        tangential_forces,
+        angles if valid else [],
+        case_joint_ids if valid else [],
+        contact_points if valid else [],
+        contact_resultants if valid else [],
+        tangential_forces if valid else [],
         valid,
         report,
     )

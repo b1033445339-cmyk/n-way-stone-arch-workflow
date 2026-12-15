@@ -289,8 +289,11 @@ def create_kangaroo_initial_form(nodes, edges, nodal_loads):
         raise ValueError("Nodes must contain a radial network.")
     if len(loads) != len(source_points):
         raise ValueError("NodalLoads must contain one vector per node.")
+    if not all(point.IsValid for point in source_points):
+        raise ValueError("Nodes contains an invalid point.")
     if any(
-        abs(load.X) > 1.0e-9
+        not load.IsValid
+        or abs(load.X) > 1.0e-9
         or abs(load.Y) > 1.0e-9
         or load.Z > 1.0e-9
         for load in loads
@@ -299,6 +302,8 @@ def create_kangaroo_initial_form(nodes, edges, nodal_loads):
             "NodalLoads must be downward vertical self-weight vectors."
         )
 
+    if not any(load.Z < 0.0 for load in loads):
+        raise ValueError("NodalLoads must have positive total weight.")
     (
         indexed_edges,
         crown,

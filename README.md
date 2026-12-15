@@ -1,45 +1,33 @@
 # N-Way Stone Rib Arch Workflow
 
-A Rhino 8 / Grasshopper workflow for the parametric design and feedback-driven revision of irregular radial stone rib arches sharing one crown.
+A Rhino 8 and Grasshopper workflow for comparing irregular stone arches whose branches meet at a shared crown. Each design revision regenerates the solid, self-weight, compression network and joint cuts. The results identify which joint and horizontal load direction govern pressure and sliding deficit.
 
 Companion material for **A Parametric Workflow for the Design and Feedback Evaluation of Irregular N-Way Stone Rib Arches**, CAADRIA 2027 Contribution #262, by Zhifan Bai, Tao Zhou and Shixing Liu.
 
-The workflow connects parametric geometry, nonuniform self-weight, Kangaroo initial form finding, a compression-only network, section screening, stone segmentation, and joint contact/sliding evaluation. The designer sets inputs, reviews the returned results and chooses the next revision.
+## Run the default example
 
-## Download and use permission
+1. Use Rhino 8, Grasshopper Python 3, KangarooSolver, NumPy, SciPy, COMPAS 2.15.1 and COMPAS TNA 0.7.0. Set Rhino to metres with an absolute tolerance of 0.001 m.
+2. Open [NWayStoneArch.gh](grasshopper/NWayStoneArch.gh). The bilingual canvas contains all 12 scripts and starts with H3 at **kₕ = 0.43**. The [component sources](scripts/) and [interfaces](docs/SCRIPT_INTERFACES.md) support inspection or rebuilding.
+3. Read the stage reports in order. Stages 01–03 generate geometry, self-weight and the hanging reference form. Stage 04 checks the selected compression network. Review its diagnostics before using sections (05), stone blocks (06) and joint results (07A–07F).
+4. For H3 at the median coefficient, the paper reports 32 blocks, 31 joints and 240 sampled directions. Peak sliding deficit is **24.654 kN** at A1–J5, 134°. Peak pressure is **0.660 MPa** at A3–J6, 126°. The peaks occur in different load cases.
 
-You may download, keep a local copy, configure inputs and run the tool for your own work. Redistribution, republication, sublicensing and publication of modified versions require separate permission. This public repository uses a custom limited download-and-use permission, not an open-source license. See [LICENSE.txt](LICENSE.txt) for the complete notice.
+## Compare cases
 
-允许下载、保存本地副本、设置输入参数并运行工具；再分发、重新发布、转授权或发布修改版本须另行取得许可。本仓库公开可获取，采用自定义下载与使用许可，不标称开源项目。完整说明见 [LICENSE.txt](LICENSE.txt)。
+[Inputs](examples/paper_cases.json) · [24 reference runs](examples/CAADRIA_262_load_cases.csv) · [Methods and verification](docs/PROVENANCE.md) · [File checksums](SHA256SUMS.json)
 
-## Contents
-
-- `grasshopper/NWayStoneArch.gh`: saved Grasshopper definition.
-- `scripts/`: 12 paper-specific Python components, ending at the sliding-deficit envelope.
-- `examples/paper_cases.json`: current manuscript inputs H0–H3 and N3/N4/N6, shared study settings and case roles.
-- `examples/N6_reference_results.json`: N6 research-mainline reference results, warnings and verification scope.
-- `docs/SCRIPT_INTERFACES.md`: input/output descriptions extracted from the distributed scripts.
-- `docs/PROVENANCE.md`: verification basis, artifact identity and model scope.
-- `SHA256SUMS.json`: file identities for the prepared material.
-
-## Environment and use
-
-Use Rhino 8 with Grasshopper and Python 3, Kangaroo/KangarooSolver, NumPy, SciPy, COMPAS **2.15.1** and COMPAS TNA **0.7.0**. RhinoCommon and the .NET/Kangaroo interfaces are required; these are not standalone command-line Python scripts. Third-party packages and Rhino are not bundled.
-
-1. Prepare the dependencies in Rhino's Python environment. Set the Rhino document units to metres and absolute tolerance to **0.001 m**.
-2. Open the saved definition manually in Grasshopper. Inspect the controls and confirm that the required dependencies are available.
-3. Set one complete candidate from `examples/paper_cases.json`. Use `N` as the branch count. Feed the same crown radius and top slope to geometry generation and segmentation. Set the shared material, friction and directional-study values explicitly.
-4. Run the stages in order: 01 → 02 → 03 → 04 → 05 → 06 → 07A → 07B → 07C → 07D → 07E → 07F. Stage 07A is the file named `07_BlockWeightAndJointAdjacency.py`. Read the component reports before interpreting downstream values.
-5. Change a geometric input, then recompute that candidate's own self-weight, network, segmentation and joint results. Keep each result with its own geometry and settings. Record the maximum deficit, its joint/direction, and the separately reported pressure and warnings.
-
-H1 is an example for proceeding through the full paper workflow. H0 intentionally retains a containment failure and therefore has no downstream joint results in the paper. Warnings remain in the completed reference evaluations. The supplementary cases differ in geometry and height, so they do not isolate branch count as the only variable. The manuscript uses N3, N4 and N6 as supplementary cases.
-
-The saved definition and companion sources retain the published implementation. N6 was verified in the research mainline on 26 October 2026; its parameters and selected results are now documented here. This update does not constitute a numerical rerun of the distributed definition or paper-specific script set. See [the provenance note](docs/PROVENANCE.md) for the distinction.
+- Set all inputs for one case together. Preserve the pairing of angles and spans. Use the same crown radius and top slope in stages 01 and 06. Recompute from stage 01 after changing geometry.
+- H0–H3 share a five-way plan. H0 stops at stage 04 with 267 of 780 samples outside the solid. Its missing joint results must not be read as zeros. N3, N4 and N6 use different plans. N6 uses a 0.20 m crown fillet.
+- For each completed geometry, enter **0.35**, **0.43** and **0.51** one at a time in the horizontal coefficient panel. Keep the geometry fixed during that sweep. The CSV also includes six additional H1 and H3 runs at 0.43 with different network and sampling resolutions.
+- Compare the two peaks and their locations separately. A positive deficit flags a joint for review. Check opening independently even when the deficit is zero.
 
 ## 中文使用说明
 
-本工具用于不规则多向石砌肋拱的方案生成、评估和修改比较。先在 Rhino 8 中准备 Grasshopper、Python 3、Kangaroo、NumPy、SciPy、COMPAS 2.15.1 和 COMPAS TNA 0.7.0，设置米制和 0.001 m 容差，再由使用者打开 `grasshopper/NWayStoneArch.gh`。
+在 Rhino 8 中设置米制和 0.001 m 绝对容差，准备上述依赖后打开 [GH 文件](grasshopper/NWayStoneArch.gh)。双语画布已嵌入 12 个电池脚本。默认算例为 H3，水平荷载系数为 0.43。论文参考结果为 32 块石材、31 道接缝、240 个荷载方向。最大滑移缺额为 24.654 kN（A1–J5，134°），最大压力为 0.660 MPa（A3–J6，126°）。
 
-从案例文件选取一整组参数，并显式设置共用材料与方向扫描参数。几何生成与分块使用相同的冠部半径和顶面坡度。每次修改后重新计算该方案自身的自重、受压网络、分块与接缝结果，按阶段报告读取状态。H0为保留的包含检查失败案例；完成计算的案例仍可能有截面警告、接缝张开和正滑移缺额。当前论文以H0–H3为主案例，N3、N4、N6为补充。N6的冠部圆角为0.20 m，完整输入与研究主线参考结果见examples目录。
+从[算例参数](examples/paper_cases.json)中选取一整套输入，按顺序配对方位角和跨度。几何变化后从 01 重算。H0 的所选网络未通过包含检查，计算止于 04。其余六个方案分别输入 0.35、0.43 和 0.51，逐档比较接缝压力、滑移缺额、控制位置及荷载方向。H1 和 H3 另有六组离散设置复算，合计 [24 组结果](examples/CAADRIA_262_load_cases.csv)。计算条件与结果解释见[核验说明](docs/PROVENANCE.md)。
 
-各参数的取值范围需结合具体设计条件与工程经验初步判断，再评估所选组合。材料参数及简化荷载用于研究比较，工程应用需进一步评估。N6已于2026年10月26日在研究主线完成核验，本次更新整理并公开其参数与必要结果摘要，没有重新运行计算。公开脚本及Grasshopper文件保持原版本，不将研究主线的N6核验等同于这些公开文件已完成N6复测。
+## Permission
+
+The [custom licence](LICENSE.txt) allows downloading, keeping a local copy, configuring inputs and running the tool for your own work. Redistribution, republication, sublicensing and publication of modified versions require separate permission.
+
+允许下载、保存本地副本、设置输入参数并运行工具。再分发、重新发布、转授权或发布修改版本须另行取得许可。完整条款见[许可文件](LICENSE.txt)。

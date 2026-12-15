@@ -323,7 +323,18 @@ def _partial_contact(
     area=None,
     extent=None,
     warm_start=None,
+    shape_cache=None,
 ):
+    # The centroid equation is independent of compression magnitude. This
+    # single-entry cache belongs to one prepared section in one direction sweep.
+    # Require a previously converged warm solve for exactly this target/start.
+    warm_tolerance = max(1.0e-9, tolerance * 1.0e-5)
+    if shape_cache is not None and warm_start is not None:
+        hit = shape_cache.get("last_partial")
+        if hit is not None and hit[:3] == (target, tolerance, warm_start):
+            ratio, weighted, peak, center, error = hit[3:]
+            return (ratio, 0.0, (normal_force / weighted) * peak / 1000.0,
+                    center, error, 0, warm_start, True, False)
     if area is None:
         area = _polygon_moments(boundary)[0]
     if extent is None:
@@ -382,8 +393,7 @@ def _partial_contact(
             (target_angle, warm_fraction),
         ]
         best = solve(warm_starts)
-        warm_tolerance = max(1.0e-9, tolerance * 1.0e-5)
-        if best is None or best[0] > warm_tolerance:
+        if best is None or not math.isfinite(best[0]) or best[0] > warm_tolerance:
             used_full_fallback = True
 
     if used_full_fallback:
@@ -393,7 +403,7 @@ def _partial_contact(
                 starts.append((target_angle + angle_offset, fraction))
         best = solve(starts, best)
 
-    if best is None or best[0] > max(0.1 * tolerance, 1.0e-6):
+    if best is None or not math.isfinite(best[0]) or best[0] > max(0.1 * tolerance, 1.0e-6):
         raise RuntimeError(
             "Partial-contact pressure centroid did not converge."
         )
@@ -405,6 +415,13 @@ def _partial_contact(
         max(0.0, ux * point[0] + uy * point[1] - cutoff)
         for point in boundary
     )
+    parameters = (float(result.x[0]), float(result.x[1]))
+    if (shape_cache is not None and used_warm_start and not used_full_fallback
+            and parameters == warm_start and error <= warm_tolerance):
+        shape_cache["last_partial"] = (
+            target, tolerance, parameters, contact_area / area, weighted,
+            maximum_shape, (centroid_x, centroid_y), error,
+        )
     return (
         contact_area / area,
         0.0,
@@ -412,7 +429,7 @@ def _partial_contact(
         (centroid_x, centroid_y),
         error,
         int(result.nfev),
-        (float(result.x[0]), float(result.x[1])),
+        parameters,
         used_warm_start,
         used_full_fallback,
     )
@@ -442,6 +459,8 @@ def create_partial_contact_pressure(
                 vector = None
         resultants.append(vector)
     utilisations = [float(value) for value in _as_list(kern_utilisations)]
+    if any(not math.isfinite(u) or u < 0.0 for u in utilisations):
+        raise ValueError("KernUtilisations must be finite and non-negative.")
     identifiers = [str(value) for value in _as_list(joint_ids)]
     count = len(profiles)
     if not count or not all(
@@ -449,7 +468,7 @@ def create_partial_contact_pressure(
         for values in (planes, points, resultants, utilisations, identifiers)
     ):
         raise ValueError("All Stage 07D inputs must correspond one-to-one.")
-    if any(value is None for value in profiles + planes + points + resultants):
+    if any(value is None or not value.IsValid for value in profiles + planes + points + resultants):
         raise ValueError("Stage 07D contains invalid geometric input data.")
     if len(set(identifiers)) != count:
         raise ValueError("JointIDs must be unique.")
@@ -502,7 +521,7 @@ def create_partial_contact_pressure(
             )
             normal = section["normal"]
             normal_force = rg.Vector3d.Multiply(resultant, normal)
-            if normal_force <= 0.0:
+            if not math.isfinite(normal_force) or normal_force <= 0.0:
                 raise ValueError("ContactResultant has no positive compression.")
             if utilisation <= 1.0 + KERN_TOLERANCE:
                 ratio, minimum, maximum, reconstructed = _full_contact(
@@ -523,6 +542,7 @@ def create_partial_contact_pressure(
                     area,
                     section["extent"],
                     warm_starts[index],
+                    section,
                 )
                 (
                     ratio,
@@ -535,8 +555,10 @@ def create_partial_contact_pressure(
                     used_warm_start,
                     used_full_fallback,
                 ) = partial_result
-                solver_stats["partial_solves"] += 1
-                solver_stats["warm_attempts"] += int(used_warm_start)
+                if evaluations == 0:
+                    solver_stats["shape_hits"] = solver_stats.get("shape_hits", 0) + 1
+                solver_stats["partial_solves"] += int(evaluations != 0)
+                solver_stats["warm_attempts"] += int(used_warm_start and evaluations != 0)
                 solver_stats["full_multistart_solves"] += int(
                     used_full_fallback
                 )
@@ -559,7 +581,7 @@ def create_partial_contact_pressure(
         and len(ratios) == count
         and all(0.0 < value <= 1.0 + 1.0e-9 for value in ratios)
         and all(value >= -1.0e-12 for value in minimum_pressures)
-        and all(value > 0.0 for value in maximum_pressures)
+        and all(math.isfinite(value) and value > 0.0 for value in maximum_pressures)
     )
     report = (
         f"stage=partial_contact_pressure; joints={count}; "
@@ -614,6 +636,8 @@ def create_directional_partial_contact_pressure(
         raise ValueError(
             "CaseAngles and KernUtilisations must contain numeric values."
         )
+    if not all(math.isfinite(angle) for angle in angles) or len(set(angles)) != len(angles):
+        raise ValueError("CaseAngles must be finite and unique.")
     row_ids = [str(value) for value in _as_list(case_joint_ids)]
     points = _as_list(contact_points)
     resultants = _as_list(contact_resultants)
@@ -712,12 +736,15 @@ def create_directional_partial_contact_pressure(
         f"({min(minimum_pressures) if minimum_pressures else 0.0:.6g},"
         f"{max(maximum_pressures) if maximum_pressures else 0.0:.6g}); "
         f"partial_solves={solver_stats.get('partial_solves', 0)}; "
+        f"shape_cache_hits={solver_stats.get('shape_hits', 0)}; "
         f"warm_start_attempts={solver_stats.get('warm_attempts', 0)}; "
         f"full_multistart_solves="
         f"{solver_stats.get('full_multistart_solves', 0)}; "
         f"case_failures={failures}; valid={valid}; flattening=case_major; "
         "pressure_model=compression_only_affine_partial_contact"
     )
+    if not valid:
+        return [], [], [], [], [], False, report
     return (
         ratios,
         minimum_pressures,
