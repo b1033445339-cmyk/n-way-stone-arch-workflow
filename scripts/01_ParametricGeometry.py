@@ -523,6 +523,36 @@ def _trim_to_height(solid, height, extent, tolerance):
     return result[0] if len(result) == 1 else None
 
 
+def _missing_branches(solid, center_lines, tolerance):
+    """Check interior witnesses along every rib, including near its foot."""
+    return [
+        index for index, curve in enumerate(center_lines, 1)
+        if solid is None or not all(
+            solid.IsPointInside(
+                curve.PointAt(curve.Domain.ParameterAt(j / 20.0)),
+                tolerance, True
+            ) for j in range(1, 20)
+        )
+    ]
+
+
+def _checked_union(parts, center_lines, tolerance):
+    # A closed Boolean result can silently omit a complete input rib.
+    attempts = []
+    for factor in (1.0, 0.5, 0.1):
+        local_tol = tolerance * factor
+        result = rg.Brep.CreateBooleanUnion(
+            [part.DuplicateBrep() for part in parts], local_tol
+        )
+        solid = (result[0] if result is not None and len(result) == 1
+                 and _valid_union(result) else None)
+        missing = _missing_branches(solid, center_lines, tolerance)
+        attempts.append((local_tol, missing))
+        if not missing:
+            return solid, attempts
+    return None, attempts
+
+
 def create_parametric_geometry(arch_count, height, rotation_angles,
                                spans, foot_widths, crown_depth=None,
                                crown_fillet_radius=None,
@@ -620,12 +650,9 @@ def create_parametric_geometry(arch_count, height, rotation_angles,
             angle_tolerance,
             crown_block_radius,
         )
-        union_results = _valid_union(
-            rg.Brep.CreateBooleanUnion(
-                [crown_connector] + solids, tolerance
-            )
+        whole_solid, union_checks = _checked_union(
+            [crown_connector] + solids, center_lines, tolerance
         )
-        whole_solid = union_results[0] if len(union_results) == 1 else None
     else:
         crown_connector = _create_crown_geometry(
             angles,
@@ -646,6 +673,11 @@ def create_parametric_geometry(arch_count, height, rotation_angles,
             if raw_union is not None
             else None
         )
+
+        missing = _missing_branches(whole_solid, center_lines, tolerance)
+        union_checks = [(tolerance, missing)]
+        if missing:
+            whole_solid = None
 
     height_error = 0.0
     for solid in solids:
@@ -693,6 +725,7 @@ def create_parametric_geometry(arch_count, height, rotation_angles,
             f"supports={len(support_points)}; "
             f"height_error={height_error:.6g}; valid={valid}"
         )
+    report += f"; union_checks_tol_missing={union_checks}"
     return (
         whole_solid,
         center_lines,

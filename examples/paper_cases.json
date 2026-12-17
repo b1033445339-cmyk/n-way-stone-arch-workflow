@@ -21,7 +21,7 @@
   },
   "cases": {
     "H0": {
-      "H": 6.5,
+      "H": 5.75,
       "RotationAngles": [
         8.3,
         64.2,
@@ -43,7 +43,7 @@
         1.0,
         1.0
       ],
-      "CrownDepth": 0.75,
+      "CrownDepth": 0.25,
       "CrownFilletRadius": 0.3,
       "CrownBlockRadius": 1.3,
       "TargetBlockLength": 1.4,

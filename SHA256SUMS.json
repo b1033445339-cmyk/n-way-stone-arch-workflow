@@ -8,32 +8,32 @@
     "sha256": "fbcc8cfbc2be0ca04f83f82544b1d84c554131a03801066225a11de022b37bf7"
   },
   "README.md": {
-    "bytes": 3954,
-    "sha256": "69a383164643ede1be4f783abe0155d88d27cb3c1f4a872e75b7d43480fa6913"
+    "bytes": 4384,
+    "sha256": "cdabb48e5ff63870d8bd3e59b1db8889da9c4e7c8f90cdb52e1d1e75e53ef2b1"
   },
   "docs/PROVENANCE.md": {
-    "bytes": 5012,
-    "sha256": "60e2f56f3ca4f4b0dea32f0d8678f9bbd61c6aba8dca31956b8aa1d784fd7db9"
+    "bytes": 5494,
+    "sha256": "7ebf4a6ed058a2f99bc2fb975b1ce41efbde021c441814cf304f32a473dbf6ea"
   },
   "docs/SCRIPT_INTERFACES.md": {
-    "bytes": 16511,
-    "sha256": "79cf7053c886908418e475224f5b2f91a46014e7c50031a1c8458a5f45426693"
+    "bytes": 16907,
+    "sha256": "f9637f66dd6541ad68dfd414a242edd16793efc1b886736cdff4759eeb326d4d"
   },
   "examples/CAADRIA_262_load_cases.csv": {
     "bytes": 1800,
     "sha256": "e0e79db7da26563b26aa6f05d1ea3e109027dae6656a1a6a02a19f0ddc7404cf"
   },
   "examples/paper_cases.json": {
-    "bytes": 4340,
-    "sha256": "800366891e174bb668fac20bce22006a6d6906f5598e763a8d5e9f0edbe7adad"
+    "bytes": 4341,
+    "sha256": "65bda081a658b8f3f8618d64f76fc0223caf83c98699777274a1cd4f0cf79acf"
   },
   "grasshopper/NWayStoneArch.gh": {
-    "bytes": 226101,
-    "sha256": "fdf61f236a965fd508fa33f42dd63aad9895478aad44321fb3b38e46a3ee16c6"
+    "bytes": 226152,
+    "sha256": "9949ba1877873445dbc28a908b762eaff0b464cccd768107c6542d11b96fa574"
   },
   "scripts/01_ParametricGeometry.py": {
-    "bytes": 23851,
-    "sha256": "8558c6483c42513a8135669b9c2c7ae6a1c0334303a0a30ba1729d009d3e74f8"
+    "bytes": 25062,
+    "sha256": "5eaca215d1fe9b2e1c042976f27c773e62c0847de7e74e8f873e8343f0b876e1"
   },
   "scripts/02_RealSelfWeight.py": {
     "bytes": 13034,

@@ -4,6 +4,8 @@ These notes come from the 12 distributed component docstrings. Lengths are in me
 
 ## 01_ParametricGeometry.py
 
+For the sloping top used in the paper, stage 01 checks 19 interior points along each branch centreline after Boolean union. If a single valid solid containing those points is not obtained, the union is retried at half and then one tenth of the document tolerance. The report lists the attempted tolerances and missing branches. Stage 04 separately checks containment of the compression network.
+
 ```text
 Stage 01 - deterministic parametric geometry for N radial half arches.
 
