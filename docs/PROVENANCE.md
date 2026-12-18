@@ -15,13 +15,13 @@ The [CSV](../examples/CAADRIA_262_load_cases.csv) contains one row per combinati
 | Cases | Coefficients | Resolution | Rows |
 | --- | --- | --- | ---: |
 | H1, H2, H3, N3, N4, N6 | 0.35, 0.43, 0.51 | 12 segments, 70,000 samples, axis cap 72 | 18 |
-| H1, H3 | 0.43 | 12 segments, 280,000 samples, axis cap 144 | 2 |
-| H1, H3 | 0.43 | 24 segments, 70,000 samples, axis cap 72 | 2 |
-| H1, H3 | 0.43 | 24 segments, 280,000 samples, axis cap 144 | 2 |
+| H1, H2, H3 | 0.43 | 12 segments, 280,000 samples, axis cap 144 | 3 |
+| H1, H2, H3 | 0.43 | 24 segments, 70,000 samples, axis cap 72 | 3 |
+| H1, H2, H3 | 0.43 | 24 segments, 280,000 samples, axis cap 144 | 3 |
 
 H0 and H1 differ only in CrownDepth (0.25 and 0.75 m). Stage 04 evaluates 13 points on each of 60 edges, counting shared endpoints once per incident edge. H0 has 24 outside evaluations on A5, with a maximum distance of 31.52 mm to the solid. H1 has none. Joint assessment starts with H1, so the CSV contains no H0 rows.
 
-To reproduce the resolution study, set DEFAULT_SEGMENTS_PER_ARCH, DEFAULT_TARGET_SAMPLES and DEFAULT_MAX_GRID_AXIS in a local copy of stage 02 and recompute downstream stages. The sample count is a target. For each resolution, compare H1 and H3 at the same settings. Across the four pairs, the reduction in peak deficit ranges from 21.5% to 43.5%.
+To reproduce the resolution study, set DEFAULT_SEGMENTS_PER_ARCH, DEFAULT_TARGET_SAMPLES and DEFAULT_MAX_GRID_AXIS in a local copy of stage 02 and recompute downstream stages. The sample count is a target. For Table 3, compare H1, H2 and H3 at each resolution. Divide peak_pressure_MPa by 19.26 MPa and multiply by 100 before rounding to two decimals. At both volume sampling densities, H3 has a lower maximum sliding deficit than H2 with 12 segments per branch and a higher one with 24. The lowest normalised peak contact pressure shifts from H2 to H1.
 
 ## Calculation records
 
@@ -41,6 +41,6 @@ The mapping does not enforce force and moment equilibrium on every block or trac
 
 H0 与 H1 仅拱顶厚度不同。04 对 60 条边逐边采样，每边 13 次，共享端点按边计数。H0 的 24 次越界均在 A5，最大越界距离为 31.52 mm。H1 的 780 次采样均位于实体内。接缝评估从 H1 开始。
 
-每行对应一种几何、荷载系数和离散设置。接缝从冠部向支座编号，分块改变后同一编号可能对应不同位置。缺额为零时，控制接缝与方向留空。缺额与压力分别取峰值。正缺额表示计入安全系数后的抗滑需求超过假定摩擦抗力，不能据此推算滑移量或销钉受力。零缺额仍可能伴随局部张开。
+每行对应一种几何、荷载系数和离散设置。表 3 按相同设置比较 H1、H2 和 H3。将峰值接触压力（MPa）除以 19.26 MPa 后换算为百分比，再保留两位小数。两档采样密度下，每分支 12 段时 H3 的最大滑移缺额低于 H2，24 段时则高于 H2。归一化峰值接触压力最低的方案由 H2 变为 H1。接缝从冠部向支座编号，分块改变后同一编号可能对应不同位置。缺额为零时，控制接缝与方向留空。缺额与压力分别取峰值。正缺额表示计入安全系数后的抗滑需求超过假定摩擦抗力，不能据此推算滑移量或销钉受力。零缺额仍可能伴随局部张开。
 
-H1–H3、N3 和 N4 使用存档的网络、节点自重和接缝输入。N6 和六组离散设置复算重新生成上游几何。九组五向拱参考工况另经全周 1° 扫描核对。逐块力与力矩平衡、接触变化引起的内力重分配及其对方案排序的影响仍需独立验证。
+H1–H3、N3 和 N4 使用存档的网络、节点自重和接缝输入。N6 和九组离散设置复算重新生成上游几何。九组五向拱参考工况另经全周 1° 扫描核对。逐块力与力矩平衡、接触变化引起的内力重分配及其对方案排序的影响仍需独立验证。

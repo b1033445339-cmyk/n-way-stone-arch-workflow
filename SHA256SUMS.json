@@ -8,20 +8,20 @@
     "sha256": "fbcc8cfbc2be0ca04f83f82544b1d84c554131a03801066225a11de022b37bf7"
   },
   "README.md": {
-    "bytes": 4384,
-    "sha256": "cdabb48e5ff63870d8bd3e59b1db8889da9c4e7c8f90cdb52e1d1e75e53ef2b1"
+    "bytes": 4392,
+    "sha256": "c9621d065842fb0a382061ab53fcee209451c5f1795c100324db9a96b32a21c4"
   },
   "docs/PROVENANCE.md": {
-    "bytes": 5494,
-    "sha256": "7ebf4a6ed058a2f99bc2fb975b1ce41efbde021c441814cf304f32a473dbf6ea"
+    "bytes": 6017,
+    "sha256": "6e9cbd5aff897a27835c9b3afe798fcb1445e3ef23e3e63cb520b46396e6f5a4"
   },
   "docs/SCRIPT_INTERFACES.md": {
     "bytes": 16907,
     "sha256": "f9637f66dd6541ad68dfd414a242edd16793efc1b886736cdff4759eeb326d4d"
   },
   "examples/CAADRIA_262_load_cases.csv": {
-    "bytes": 1800,
-    "sha256": "e0e79db7da26563b26aa6f05d1ea3e109027dae6656a1a6a02a19f0ddc7404cf"
+    "bytes": 2013,
+    "sha256": "91a14da9b4a0f223df016d978c82f46be5d68826c6c856a57eb83c203be25614"
   },
   "examples/paper_cases.json": {
     "bytes": 4341,
